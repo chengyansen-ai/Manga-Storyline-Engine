@@ -1,0 +1,16 @@
+﻿# User data
+assets/
+output/
+history.json
+data/canvases/
+data/projects.json
+data/prompt_libraries.json
+
+# Custom workflows
+workflows/*.json
+workflows/custom/
+
+# Python virtual env
+venv/
+__pycache__/
+*.pyc
