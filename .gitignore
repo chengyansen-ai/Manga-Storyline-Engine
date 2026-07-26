@@ -14,3 +14,9 @@ workflows/custom/
 venv/
 __pycache__/
 *.pyc
+
+# MSE / Manga Storyline Engine
+.ruff_cache/
+mse/*.egg-info/
+dist/
+build/

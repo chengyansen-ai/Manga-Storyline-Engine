@@ -1,73 +1,106 @@
-# Infinite-Canvas
-Supports comfyui/API calls/modelscope calls
+﻿# Manga Storyline Engine (MSE)
 
-配套的chrome采集插件已经上线：https://chromewebstore.google.com/detail/infinite-canvas-%E5%9B%BE%E5%83%8F%E8%A7%86%E9%A2%91%E6%96%87%E5%AD%97%E6%8A%93%E5%8F%96%E5%B7%A5/ajfhnbklbmpfaaookhfakohabnpmlcic?authuser=0&hl=en
+> 漫剧故事线引擎 — AI 漫剧/微电影创作的辅助框架，整合 Infinite Canvas 无限画布工具。
 
-详细教程：[https://youtu.be/1y9ShTvgC_w](https://youtu.be/r_y_9ALr7fg)
+---
 
-由于最近很多API网址关停，我找到一个稳定的网址：
+## 项目简介
 
-https://apib.ai/register?aff=1uyAbb （包含所有生图模型/视频模型/LLM模型）
+这是一个 **两条产品线合一** 的仓库，服务于 AI 漫剧和微电影的完整创作流程：
 
-https://www.fhl.mom/register?aff=86L574B4T2N9  （包含codex和GPT image 2模型）
+| 层级 | 名称 | 定位 | 技术栈 |
+|------|------|------|--------|
+| Web 应用 | **Infinite Canvas** | AI 创作无限画布 — 多引擎调用、节点编排、素材管理 | Flask + HTML/JS/CSS |
+| Python 库 | **MSE** | 漫剧故事线引擎 — 角色一致性、分镜生成、项目存档 | Python 3.10+ |
 
-功能请求/功能更新/视频教程/联系我，都可以在B站评论或私信：https://space.bilibili.com/78652351
+---
 
+## 功能特性
 
-----
+### Infinite Canvas
 
-【新增了version文件，我每次更新都会更新version的版本号，如果你下载version文件，打开项目后，导航栏的GitHub按键就会提示新版本，如果不想查看更新提示，就删除version文件】
+| 功能 | 说明 |
+|------|------|
+| API 集成 | OpenAI 协议 / 异步协议 / Gemini 协议 / 方舟协议 |
+| ComfyUI | 支持调用本地局域网 ComfyUI 工作流 |
+| 即梦 CLI | 文生图、图生图、文生视频、图生视频 |
+| 第三方引擎 | RunningHub 工作流 / 火山引擎 / Modelscope 免费模型 |
+| 工具箱 | 360° 全景图预览 / 视频帧抽取 / 循环节点 |
+| 插件扩展 | Chrome 批量采集插件、PS 直连画布插件 |
 
-【A version file has been added. I update the version number with each update. If you download the version file, the GitHub button in the navigation bar will indicate the new version after opening the project. If you don't want to see update notifications, delete the version file.】
+### MSE
 
-----
+| 模块 | 作用 |
+|------|------|
+| 角色锚点 | 一张设定图 + LoRA，锁住角色在全剧中不崩 |
+| 分镜流生成器 | 填分镜表，自动出 ComfyUI prompt 和 Bernini 视频 prompt |
+| 工作流注入器 | 往任意 ComfyUI 工作流自动插入参考图节点 |
+| .manga 存档 | 一个文件打包整个项目，下次打开全部恢复 |
+| IC 适配桥 | 把 MSE 的能力接到 Infinite Canvas 画布里 |
 
-支持的功能：
-1. 支持几乎所有OpenAI协议的API/异步协议/Gemini协议/方舟协议
-2. RunningHub的工作流/AI应用/收费模型调用
-3. 火山引擎调用（人脸认证还在修复bug）
-4. Modelscope免费LLM模型和图像模型调用
-5. 即梦CLI调用，可直接调用即梦高级会员的积分，支持文生图/图生图/文生视频/图生视频
-6. 支持调用本地局域网的ComfyUI
-7. 扩展图片/360全景图预览截图/视频帧抽取/循环节点等诸多功能
-8. tools文件夹中，增加了chrome批量采集到素材库的插件，PS直连画布调用所有功能的插件
+---
 
---------
+## 快速开始
 
-已经申请著作权，禁止商业用途
+### Infinite Canvas
 
-Commercial use is prohibited.
+```bash
+python main.py
+# 浏览器访问 http://localhost:5000
+```
 
+### MSE
 
-* 可以自己使用和公司使用，禁止用于任何形式的修改封装成商业产品，商用须取得授权。
+```bash
+# 安装
+pip install -e ./mse
 
-* 根据代码二次开发的软件必须保持开源并注明来源作者
+# 运行示例（无需 ComfyUI）
+python examples/轨道清道夫示例.py
+```
 
-* This software is for personal and company use only, but is prohibited from being modified or packaged into commercial products in any way. Commercial use requires authorization.
+---
 
-* Software developed based on this code must remain open source and the original author must be credited.
+## 项目结构
 
---------
+```
+├── main.py                 # Infinite Canvas 入口
+├── static/                 # Web 前端
+├── mse/                    # MSE Python 库
+│   ├── core/               # 角色锚点、分镜生成
+│   ├── ic_adapter/         # Infinite Canvas 适配
+│   ├── workflow_utils/     # 工作流注入
+│   └── formats/            # .manga 存档格式
+├── docs/                   # MSE 文档
+├── examples/               # 示例
+├── CLI/                    # 即梦 CLI 工具
+├── tools/                  # Chrome/PS 插件
+├── tests/                  # 测试
+└── workflows/              # ComfyUI 工作流
+```
 
+---
 
-<img width="2079" height="665" alt="image" src="https://github.com/user-attachments/assets/8469923b-f7a2-403c-9c37-e6e789211f28" />
+## 架构
 
-<img width="1865" height="1503" alt="image" src="https://github.com/user-attachments/assets/f4030201-67c6-4845-b08b-b6fdf304afaa" />
+```
+┌──────────────────────────────────────┐
+│          Infinite Canvas             │
+│  (Web UI — 画布/节点编排/引擎调用)   │
+├──────────────────────────────────────┤
+│        MSE 适配桥 (ic_adapter)       │
+├──────────────────────────────────────┤
+│       MSE 故事线引擎 (角色/分镜/存档) │
+├──────────────────────────────────────┤
+│    AI 引擎层 (ComfyUI/OpenAI/即梦…)  │
+└──────────────────────────────────────┘
+```
 
+---
 
-<img width="1696" height="1350" alt="b68e144c5b04a322bfd035da4d89aba3" src="https://github.com/user-attachments/assets/0a6090fb-a8dd-4c3d-adee-b1f9233a2d91" />
+## 许可证
 
-   
-<img width="1525" height="1473" alt="image" src="https://github.com/user-attachments/assets/6f61fcf9-746c-425b-9e36-cfc8d252da7c" />
-
-   <img width="1261" height="864" alt="image" src="https://github.com/user-attachments/assets/57f3e230-3134-488f-8179-d97e7d15383a" />
-<img width="1530" height="858" alt="image" src="https://github.com/user-attachments/assets/9990e42d-22d5-4a10-a1e1-ad35a634edd2" />
-
-<img width="1735" height="1400" alt="image" src="https://github.com/user-attachments/assets/d8328ff8-bbe0-4f1c-9ffa-7b56e8a1a51d" />
-<img width="2258" height="969" alt="image" src="https://github.com/user-attachments/assets/4a752d99-885d-4ba9-8b86-91b495786b5c" />
-
-
-<img width="1531" height="1374" alt="image" src="https://github.com/user-attachments/assets/0af79e38-0955-4740-9e65-5c9bb057f58c" />
-
-<img width="2196" height="1040" alt="image" src="https://github.com/user-attachments/assets/6d823668-cde2-4836-8332-1858efe5f520" />
-<img width="2214" height="771" alt="image" src="https://github.com/user-attachments/assets/52e10958-753f-45ba-a50e-3bbec27be436" />
+| 组件 | 许可证 |
+|------|--------|
+| **Infinite Canvas**（Web 应用） | 禁止商业用途。个人和公司可使用，禁止修改/封装成商业产品。商用须取得授权。基于本代码二次开发必须保持开源并注明来源作者。 |
+| **MSE**（`mse/` 目录） | Apache 2.0 |
