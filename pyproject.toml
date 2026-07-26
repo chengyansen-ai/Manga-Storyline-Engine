@@ -1,0 +1,22 @@
+﻿[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "manga-storyline-engine"
+version = "0.1.0"
+description = "漫剧故事线引擎 — AI 漫剧/微电影创作的辅助框架"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "你的名字" },
+]
+requires-python = ">=3.8"
+dependencies = []
+
+[project.urls]
+homepage = "https://github.com/你的用户名/MangaStorylineEngine"
+repository = "https://github.com/你的用户名/MangaStorylineEngine"
+
+[tool.setuptools.packages.find]
+include = ["mse*"]
