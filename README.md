@@ -1,99 +1,102 @@
 ﻿# Manga Storyline Engine (MSE)
 
-> 漫剧故事线引擎 — AI 漫剧/微电影创作的辅助框架，整合 Infinite Canvas 无限画布工具。
+> AI 漫剧/微电影创作的 Python 辅助框架 — 角色锚点、分镜生成、ComfyUI 工作流注入、.manga 存档格式。
 
 ---
 
-## 项目简介
+## 这解决什么问题？
 
-这是一个 **两条产品线合一** 的仓库，服务于 AI 漫剧和微电影的完整创作流程：
+做 AI 漫剧最头疼的几个问题：
 
-| 层级 | 名称 | 定位 | 技术栈 |
-|------|------|------|--------|
-| Web 应用 | **Infinite Canvas** | AI 创作无限画布 — 多引擎调用、节点编排、素材管理 | Flask + HTML/JS/CSS |
-| Python 库 | **MSE** | 漫剧故事线引擎 — 角色一致性、分镜生成、项目存档 | Python 3.10+ |
-
----
-
-## 功能特性
-
-### Infinite Canvas
-
-| 功能 | 说明 |
+| 问题 | 说明 |
 |------|------|
-| API 集成 | OpenAI 协议 / 异步协议 / Gemini 协议 / 方舟协议 |
-| ComfyUI | 支持调用本地局域网 ComfyUI 工作流 |
-| 即梦 CLI | 文生图、图生图、文生视频、图生视频 |
-| 第三方引擎 | RunningHub 工作流 / 火山引擎 / Modelscope 免费模型 |
-| 工具箱 | 360° 全景图预览 / 视频帧抽取 / 循环节点 |
-| 插件扩展 | Chrome 批量采集插件、PS 直连画布插件 |
+| 角色崩脸 | 同一个角色，上一镜还是这个人，下一镜就换了张脸 |
+| 分镜全靠手写 | 每个镜头都要手动构建 prompt，十个镜头就是十次重复劳动 |
+| 流程断裂 | ComfyUI 出图 → Bernini 出视频，中间全靠手抄 |
+| 没有存档 | 图片散落在不同文件夹，下次打开全凭记忆 |
 
-### MSE
+**MSE 就是为这些场景设计的。**
+
+---
+
+## 核心模块
+
+```
+mse/
+├── core/               # 核心逻辑
+│   ├── character_anchor.py     → 角色锚点系统
+│   └── storyboard_generator.py → 分镜流生成器
+├── ic_adapter/
+│   └── bridge.py               → Infinite-Canvas 适配桥
+├── workflow_utils/
+│   └── injector.py             → ComfyUI 工作流注入器
+└── formats/
+    └── manga_archive.py        → .manga 存档格式
+```
 
 | 模块 | 作用 |
 |------|------|
-| 角色锚点 | 一张设定图 + LoRA，锁住角色在全剧中不崩 |
-| 分镜流生成器 | 填分镜表，自动出 ComfyUI prompt 和 Bernini 视频 prompt |
-| 工作流注入器 | 往任意 ComfyUI 工作流自动插入参考图节点 |
-| .manga 存档 | 一个文件打包整个项目，下次打开全部恢复 |
-| IC 适配桥 | 把 MSE 的能力接到 Infinite Canvas 画布里 |
+| **角色锚点** | 一张设定图 + LoRA，锁住角色在多镜头中不崩。不依赖 UI 框架，纯 Python 调用 |
+| **分镜流生成器** | 剧本 → 分镜列表 → 自动生成 ComfyUI prompt 和 Bernini 视频 prompt |
+| **工作流注入器** | 在任意 ComfyUI 工作流 JSON 中动态注入 img2img 参考图节点，不破坏原结构 |
+| **.manga 存档** | ZIP + JSON 格式，一个文件打包整个漫剧项目（角色、分镜、生成记录、二进制资源） |
+| **IC 适配桥** | 通过 Infinite-Canvas 的文件 API 和 HTTP API 对接，不修改 IC 源码 |
 
 ---
 
-## 快速开始
-
-### Infinite Canvas
+## 快速体验
 
 ```bash
-python main.py
-# 浏览器访问 http://localhost:5000
-```
-
-### MSE
-
-```bash
-# 安装
 pip install -e ./mse
-
-# 运行示例（无需 ComfyUI）
 python examples/轨道清道夫示例.py
 ```
+
+输出：
+```
+>> 生成 ComfyUI 提示词...
+  [1-01] 已生成 (387 字符)
+  [1-02] 已生成 (386 字符)
+  [1-03] 已生成 (357 字符)
+
+>> 生成 Bernini 视频提示词...
+  [1-01] 已生成 (491 字符)
+
+>> 打包存档: 轨道清道夫.manga
+
+[OK] 完成！
+```
+
+---
+
+## 与 Infinite-Canvas 的关系
+
+MSE **不是** Infinite-Canvas 的复刻或分支，两者的关系是：
+
+- **Infinite-Canvas**（[hero8152/Infinite-Canvas](https://github.com/hero8152/Infinite-Canvas)）— 通用的 AI 画布工具，负责节点编排、多引擎调用、资产管理
+- **MSE** — 在 IC 之上叠加的一层漫剧创作专用逻辑，通过 IC 的 API 接口对接
+
+MSE 可以：
+- 独立使用（纯生成 prompt 文本）
+- 配合 IC 使用（通过适配桥读写 IC 画布状态）
+
+详见 [docs/ic_integration.md](docs/ic_integration.md)。
 
 ---
 
 ## 项目结构
 
 ```
-├── main.py                 # Infinite Canvas 入口
-├── static/                 # Web 前端
 ├── mse/                    # MSE Python 库
 │   ├── core/               # 角色锚点、分镜生成
-│   ├── ic_adapter/         # Infinite Canvas 适配
-│   ├── workflow_utils/     # 工作流注入
+│   ├── ic_adapter/         # Infinite-Canvas 适配桥
+│   ├── workflow_utils/     # ComfyUI 工作流注入
 │   └── formats/            # .manga 存档格式
-├── docs/                   # MSE 文档
-├── examples/               # 示例
-├── CLI/                    # 即梦 CLI 工具
-├── tools/                  # Chrome/PS 插件
-├── tests/                  # 测试
-└── workflows/              # ComfyUI 工作流
-```
-
----
-
-## 架构
-
-```
-┌──────────────────────────────────────┐
-│          Infinite Canvas             │
-│  (Web UI — 画布/节点编排/引擎调用)   │
-├──────────────────────────────────────┤
-│        MSE 适配桥 (ic_adapter)       │
-├──────────────────────────────────────┤
-│       MSE 故事线引擎 (角色/分镜/存档) │
-├──────────────────────────────────────┤
-│    AI 引擎层 (ComfyUI/OpenAI/即梦…)  │
-└──────────────────────────────────────┘
+├── docs/                   # 文档
+├── examples/               # 轨道清道夫示例
+├── pyproject.toml          # Python 包配置
+├── main.py                 # Infinite-Canvas 入口（第三方）
+├── static/                 # Infinite-Canvas 前端（第三方）
+└── ...
 ```
 
 ---
@@ -102,5 +105,5 @@ python examples/轨道清道夫示例.py
 
 | 组件 | 许可证 |
 |------|--------|
-| **Infinite Canvas**（Web 应用） | 禁止商业用途。个人和公司可使用，禁止修改/封装成商业产品。商用须取得授权。基于本代码二次开发必须保持开源并注明来源作者。 |
 | **MSE**（`mse/` 目录） | Apache 2.0 |
+| **Infinite-Canvas**（仓库内第三方代码） | 禁止商业用途。详见 [LICENSE](LICENSE) |
